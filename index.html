@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>张健玮 | PORTFOLIO</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #050505;
+            --accent-color: #0071e3;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: #fff;
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* 极简自定义鼠标 */
+        #cursor { position: fixed; width: 6px; height: 6px; background: #fff; border-radius: 50%; pointer-events: none; z-index: 10000; }
+        #cursor-follower { position: fixed; width: 30px; height: 30px; border: 0.5px solid rgba(255, 255, 255, 0.2); border-radius: 50%; pointer-events: none; z-index: 9999; transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1); }
+
+        /* 叙事模块样式 */
+        .narrative-section { position: sticky; top: 0; height: 100vh; width: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .narrative-bg { position: absolute; inset: 0; background-size: cover; background-position: center; transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); z-index: -1; }
+        .narrative-content { opacity: 0; transform: translateY(30px); transition: all 1s ease; }
+        .narrative-section.active .narrative-content { opacity: 1; transform: translateY(0); }
+        .narrative-section.active .narrative-bg { transform: scale(1.05); }
+        .overlay-dark { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.3), rgba(0,0,0,0.7)); }
+
+        .visual-item { position: relative; overflow: hidden; background: #111; transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        .visual-item img { transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1); }
+        .visual-item:hover img { transform: scale(1.05); }
+
+        .sketch-grid-item { aspect-ratio: 3/4; overflow: hidden; background: #0a0a0a; border: 1px solid rgba(255,255,255,0.03); transition: all 0.6s ease; position: relative; }
+        .sketch-grid-item:hover { border-color: rgba(255,255,255,0.2); transform: translateY(-5px); }
+        .sketch-tag { position: absolute; top: 10px; left: 10px; font-size: 7px; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 1px; background: rgba(0,0,0,0.4); padding: 2px 4px; backdrop-filter: blur(2px); }
+
+        #gallery-overlay { display: none; position: fixed; inset: 0; z-index: 2000; background: #000; overflow-y: auto; opacity: 0; transition: opacity 0.6s ease; }
+        .gallery-content { max-width: 1100px; margin: 0 auto; padding: 120px 40px; }
+        .full-work-img { width: 100%; margin-bottom: 80px; opacity: 0; transform: translateY(30px); transition: all 1.2s cubic-bezier(0.16, 1, 0.3, 1); }
+        .full-work-img.show { opacity: 1; transform: translateY(0); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+
+        .section-subtitle { font-size: 10px; letter-spacing: 0.3em; color: #777; text-transform: uppercase; margin-bottom: 1.5rem; display: block; border-left: 2px solid var(--accent-color); padding-left: 10px; }
+
+        .hero-bg-image {
+            position: absolute; top: 0; right: 0; width: 65%; height: 100%; z-index: -1;
+            background-image: url('https://i.postimg.cc/9QpP1G5M/bg1.jpg');
+            background-size: cover; background-position: center right;
+            mask-image: linear-gradient(to left, black 30%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to left, black 30%, transparent 100%);
+            opacity: 0.4;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div id="cursor"></div>
+    <div id="cursor-follower"></div>
+
+    <nav class="fixed top-0 w-full z-50 py-10 px-12 flex justify-between items-end">
+        <div class="text-[1.1rem] font-light tracking-widest opacity-90">张健玮</div>
+        <div class="flex space-x-12 text-[10px] uppercase tracking-[0.4em] font-medium text-gray-500">
+            <a href="#hero" class="hover:text-white transition-colors">Index</a>
+            <a href="#highlights" class="hover:text-white transition-colors">Vision</a>
+            <a href="#visual-design" class="hover:text-white transition-colors">Visuals</a>
+            <a href="#photography" class="hover:text-white transition-colors">Photography</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="hero" class="relative min-h-screen flex items-center px-12 md:px-24">
+        <div class="hero-bg-image"></div>
+        <div class="z-10">
+            <div class="text-blue-500 text-[9px] tracking-[0.6em] font-bold uppercase mb-8">Architecture & Visual Strategy</div>
+            <h1 class="text-[clamp(4rem,10vw,7rem)] font-black uppercase leading-[0.85] tracking-tighter">
+                DESIGN<br><span class="opacity-30 font-light">PORTFOLIO</span>
+            </h1>
+            <div class="h-[1px] w-24 bg-white/20 my-10"></div>
+            <p class="text-gray-500 max-w-sm text-xs tracking-widest font-light leading-relaxed">
+                重庆大学建筑学硕士 / AI工作流探索者
+            </p>
+        </div>
+    </section>
+
+    <!-- Visual Highlights Section (Sticky Scrolling) -->
+    <div id="highlights" class="relative">
+        
+        <!-- Part 1: Sketches -->
+        <div class="narrative-section">
+            <div class="narrative-bg" style="background-image: url('https://i.postimg.cc/X7H3SPb7/kt1.jpg');"></div>
+            <div class="overlay-dark"></div>
+            <div class="narrative-content px-12 md:px-24 w-full flex flex-col md:flex-row justify-between items-end md:items-center">
+                <div class="mb-8 md:mb-0">
+                    <span class="text-blue-500 text-[10px] tracking-[0.8em] font-bold uppercase block mb-4">Part One</span>
+                    <h2 class="text-5xl md:text-7xl font-bold tracking-tighter uppercase mb-2">Sketches</h2>
+                    <p class="text-gray-300 tracking-[0.5em] text-xs font-light">—— 手绘 ——</p>
+                </div>
+                <div class="text-right max-w-md">
+                    <p class="text-white text-lg font-medium mb-1">某文艺活动中心设计</p>
+                    <p class="text-gray-400 text-[10px] uppercase tracking-widest leading-relaxed">AI画板 / 6h黑白表现 / 2023.08</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 某山地会所设计 (原有) -->
+        <div class="narrative-section">
+            <div class="narrative-bg" style="background-image: url('https://i.postimg.cc/KjpWVdgC/pro1.jpg');"></div>
+            <div class="overlay-dark"></div>
+            <div class="narrative-content px-12 md:px-24 w-full flex justify-center text-center">
+                <div>
+                    <h2 class="text-4xl md:text-5xl font-bold tracking-tighter mb-4">某山地会所设计</h2>
+                    <p class="text-gray-300 text-xs tracking-[0.3em] uppercase mb-8">Bird's Eye View / Procreate / 2024.07</p>
+                    <div class="w-12 h-[1px] bg-white/30 mx-auto"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========= 新增：某高校教学楼扩建 ========= -->
+        <div class="narrative-section">
+            <div class="narrative-bg" style="background-image: url('https://i.postimg.cc/0NGBx6wV/sh1.jpg');"></div>
+            <div class="overlay-dark"></div>
+            <div class="narrative-content px-12 md:px-24 w-full flex justify-center text-center">
+                <div>
+                    <h2 class="text-4xl md:text-5xl font-bold tracking-tighter mb-4">某高校教学楼扩建</h2>
+                    <p class="text-gray-300 text-xs tracking-[0.3em] uppercase mb-8">A3绘制 / 2023.06</p>
+                    <div class="w-12 h-[1px] bg-white/30 mx-auto"></div>
+                </div>
+            </div>
+        </div>
+        <!-- ========= 新增结束 ========= -->
+
+        <!-- Part 2: Rendering -->
+        <div class="narrative-section">
+            <div class="narrative-bg" style="background-image: url('https://i.postimg.cc/J02tYz7Q/sj1.jpg');"></div>
+            <div class="overlay-dark"></div>
+            <div class="narrative-content px-12 md:px-24 w-full">
+                <span class="text-blue-500 text-[10px] tracking-[0.8em] font-bold uppercase block mb-4">Part Two</span>
+                <h2 class="text-5xl md:text-7xl font-bold tracking-tighter uppercase mb-6">Rendering</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-end">
+                    <p class="text-gray-400 text-xs leading-loose tracking-widest max-w-sm">
+                        新旧更迭，代际共融<br>基于城市更新下的城市发展博物馆设计
+                    </p>
+                    <p class="text-right text-[10px] text-gray-500 uppercase tracking-widest">PS手绘风表现 / 2023.07</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========= 新增：新旧更迭，代际共融 ========= -->
+        <div class="narrative-section">
+            <div class="narrative-bg" style="background-image: url('https://i.postimg.cc/ZnM0s5YP/sj2.jpg');"></div>
+            <div class="overlay-dark"></div>
+            <div class="narrative-content px-12 md:px-24 w-full flex flex-col items-center">
+                <div>
+                <p class="text-white text-2xl font-light tracking-[0.2em] mb-4">新旧更迭，代际共融</p>
+                <h2 class="text-xl md:text-2xl font-bold tracking-tighter mb-8">基于城市更新下的城市发展博物馆设计</h2>
+                <p class="text-gray-400 text-[10px] uppercase tracking-[0.5em]">Enscpe渲染表现 / 2023.07</p>
+                </div>
+            </div>
+        </div>
+        <!-- ========= 新增结束 ========= -->
+
+        <!-- ========= 新增：叠巷圜所，阡陌方基 ========= -->
+        <div class="narrative-section">
+            <div class="narrative-bg" style="background-image: url('https://i.postimg.cc/XJnZpPDF/sj8.jpg');"></div>
+            <div class="overlay-dark"></div>
+            <div class="narrative-content px-12 md:px-24 w-full">
+                <span class="text-blue-500 text-[10px] tracking-[0.8em] font-bold uppercase block mb-4"></span>
+                <h2 class="text-3xl md:text-4xl font-bold tracking-tighter uppercase mb-6">叠巷圜所，阡陌方基</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-end">
+                    <p class="text-gray-400 text-xs leading-loose tracking-widest max-w-sm">
+                        宝相寺商业步行街空间激活设计<br>夜景手绘表现<br>202206
+                </div>
+            </div>
+        </div>
+        <!-- ========= 新增结束 ========= -->
+
+        <div class="narrative-section">
+            <div class="narrative-bg" style="background-image: url('https://i.postimg.cc/7Y55G0XX/sj5.jpg');"></div>
+            <div class="overlay-dark"></div>
+            <div class="narrative-content px-12 md:px-24 w-full flex flex-col items-center">
+                <p class="text-white text-2xl font-light tracking-[0.2em] mb-4">叠巷圜所，阡陌方基</p>
+                <h2 class="text-xl md:text-2xl font-bold tracking-tighter mb-8">宝相寺商业步行街空间激活设计</h2>
+                <p class="text-gray-400 text-[10px] uppercase tracking-[0.5em]">夜景手绘表现 / 2022.06</p>
+            </div>
+        </div>
+
+        <!-- Part 3: Nature -->
+        <div class="narrative-section">
+            <div class="narrative-bg" style="background-image: url('https://i.postimg.cc/Jndy8BC0/fj1.jpg');"></div>
+            <div class="overlay-dark"></div>
+            <div class="narrative-content px-12 md:px-24 w-full">
+                <div class="max-w-xl">
+                    <span class="text-blue-500 text-[10px] tracking-[0.8em] font-bold uppercase block mb-4">Part Three</span>
+                    <h2 class="text-5xl md:text-7xl font-bold tracking-tighter uppercase mb-8">Nature</h2>
+                    <h3 class="text-3xl font-light mb-2">དཔལ་འབར་རྫོང་</h3>
+                    <p class="text-xl mb-4 tracking-widest">边坝县</p>
+                    <p class="text-gray-400 text-[10px] tracking-widest uppercase">昌都市，西藏自治区 / 2025.10</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="narrative-section">
+            <div class="narrative-bg" style="background-image: url('https://i.postimg.cc/NfXyhMJy/fj2.jpg');"></div>
+            <div class="overlay-dark"></div>
+            <div class="narrative-content px-12 md:px-24 w-full flex justify-end">
+                <div class="text-right">
+                    <h3 class="text-3xl font-light mb-2">གཉན་ཆེན་ཐང་ལྷ་རི།</h3>
+                    <p class="text-xl mb-4 tracking-widest">念青唐古拉山脉</p>
+                    <p class="text-gray-400 text-[10px] tracking-widest uppercase">2025.10</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="narrative-section">
+            <div class="narrative-bg" style="background-image: url('https://i.postimg.cc/9F943M8H/fj3.jpg');"></div>
+            <div class="overlay-dark"></div>
+            <div class="narrative-content px-12 md:px-24 w-full flex flex-col items-center justify-center">
+                <h3 class="text-4xl font-light mb-4">གཟི་ཚ་སྡེ་བརྒྱད་ཁོག</h3>
+                <h2 class="text-5xl font-bold tracking-tighter mb-6">九寨沟</h2>
+                <p class="text-gray-400 text-[10px] tracking-[0.4em] uppercase">四川省阿坝藏族羌族自治州 / 2025.10</p>
+            </div>
+        </div>
+
+        <!-- ========= 新增：九寨沟 ========= -->
+ <div class="narrative-section">
+            <div class="narrative-bg" style="background-image: url('https://i.postimg.cc/NF359q0Z/fj5.jpg');"></div>
+            <div class="overlay-dark"></div>
+            <div class="narrative-content px-12 md:px-24 w-full flex justify-end">
+                <div class="text-right">
+                    <h3 class="text-3xl font-light mb-2">གཟི་ཚ་སྡེ་བརྒྱད་ཁོག།</h3>
+                    <p class="text-xl mb-4 tracking-widest">九寨沟</p>
+                    <p class="text-gray-400 text-[10px] tracking-widest uppercase">四川省阿坝藏族羌族自治州 / 2025.10</p>
+                </div>
+            </div>
+        </div>
+        <!-- ========= 新增结束 ========= -->
+
+        <!-- Part 4: Portrait -->
+        <div class="narrative-section">
+            <div class="narrative-bg" style="background-image: url('https://i.postimg.cc/8c6RsVGm/rx1.jpg');"></div>
+            <div class="overlay-dark"></div>
+            <div class="narrative-content px-12 md:px-24 w-full flex flex-col md:flex-row justify-between items-end">
+                <div>
+                    <span class="text-blue-500 text-[10px] tracking-[0.8em] font-bold uppercase block mb-4">Part Four</span>
+                    <h2 class="text-5xl md:text-7xl font-bold tracking-tighter uppercase">Portrait</h2>
+                </div>
+                <div class="text-right border-r-2 border-blue-500 pr-6">
+                    <p class="text-xl font-medium">SONY-RX100M7</p>
+                    <p class="text-gray-400 text-[10px] tracking-widest uppercase">SHANGHAI / 2026.04</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="narrative-section">
+            <div class="narrative-bg" style="background-image: url('https://i.postimg.cc/9QJ7mf9d/rx2.jpg');"></div>
+            <div class="overlay-dark"></div>
+            <div class="narrative-content px-12 md:px-24 w-full flex items-center justify-center">
+                <div class="bg-black/20 backdrop-blur-md p-10 md:p-16 border border-white/10">
+                    <p class="text-xs tracking-[1em] text-gray-400 mb-6 text-center uppercase">Chongqing</p>
+                    <h3 class="text-2xl md:text-3xl font-bold tracking-tighter mb-4 text-center">FUJIFILM-XM5</h3>
+                    <div class="h-[1px] w-full bg-blue-500/50 mb-4"></div>
+                    <p class="text-[9px] text-gray-500 text-center tracking-widest uppercase">Captured in 2026.01</p>
+                </div>
+            </div>
+        </div>
+
+       <div class="narrative-section">
+            <div class="narrative-bg" style="background-image: url('https://i.postimg.cc/Jng31zfW/jz1.jpg');"></div>
+            <div class="overlay-dark"></div>
+            <div class="narrative-content px-12 md:px-24 w-full flex flex-col md:flex-row justify-between items-end">
+                </div>
+                <div class="text-right border-r-2 border-blue-500 pr-6">
+                    <p class="text-xl font-medium">SONY-ZVE10</p>
+                    <p class="text-gray-400 text-[10px] tracking-widest uppercase">Singapore / 2025.08</p>
+                </div>
+        </div>
+
+        <div class="narrative-section">
+            <div class="narrative-bg" style="background-image: url('https://i.postimg.cc/cLs3G3vQ/rw2.png');"></div>
+            <div class="overlay-dark"></div>
+            <div class="narrative-content px-12 md:px-24 w-full flex items-center justify-center">
+                <div class="bg-black/20 backdrop-blur-md p-10 md:p-16 border border-white/10">
+                    <p class="text-xs tracking-[1em] text-gray-400 mb-6 text-center uppercase">XiZang</p>
+                    <h3 class="text-2xl md:text-3xl font-bold tracking-tighter mb-4 text-center">SONY-ZVE10</h3>
+                    <div class="h-[1px] w-full bg-blue-500/50 mb-4"></div>
+                    <p class="text-[9px] text-gray-500 text-center tracking-widest uppercase">Captured in 2025.10</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 01. 效果设计 -->
+    <section id="visual-design" class="px-12 md:px-24 py-32 bg-[#050505] relative z-10">
+        <div class="mb-16">
+            <span class="text-[9px] text-blue-500 font-bold tracking-[0.4em] uppercase block mb-4">01. Visual Performance</span>
+            <h2 class="text-3xl font-bold tracking-tighter uppercase">效果设计 / Rendering</h2>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-6 gap-4 md:gap-4">
+            <div class="col-span-1 md:col-span-2 visual-item aspect-square cursor-pointer" onclick="openGallery('sj')"><img src="https://i.postimg.cc/J02tYz7Q/sj1.jpg" class="w-full h-full object-cover"></div>
+            <div class="col-span-1 md:col-span-2 visual-item aspect-square cursor-pointer" onclick="openGallery('sj')"><img src="https://i.postimg.cc/ZnM0s5YP/sj2.jpg" class="w-full h-full object-cover"></div>
+            <div class="col-span-1 md:col-span-2 visual-item aspect-square cursor-pointer" onclick="openGallery('sj')"><img src="https://i.postimg.cc/66j7pYrD/sj3.jpg" class="w-full h-full object-cover"></div>
+            <div class="col-span-1 md:col-span-2 visual-item aspect-square cursor-pointer" onclick="openGallery('sj')"><img src="https://i.postimg.cc/66j7pYV6/sj4.jpg" class="w-full h-full object-cover"></div>
+            <div class="col-span-1 md:col-span-2 visual-item aspect-square cursor-pointer" onclick="openGallery('sj')"><img src="https://i.postimg.cc/7Y55G0XX/sj5.jpg" class="w-full h-full object-cover"></div>
+            <div class="col-span-1 md:col-span-2 visual-item aspect-square cursor-pointer" onclick="openGallery('sj')"><img src="https://i.postimg.cc/tC8YhJmr/sj6.jpg" class="w-full h-full object-cover"></div>
+            <div class="col-span-1 visual-item aspect-square cursor-pointer" onclick="openGallery('sj')"><img src="https://i.postimg.cc/RV2NchbG/sj7.jpg" class="w-full h-full object-cover"></div>
+            <div class="col-span-1 visual-item aspect-square cursor-pointer" onclick="openGallery('sj')"><img src="https://i.postimg.cc/XJnZpPDF/sj8.jpg" class="w-full h-full object-cover"></div>
+            <div class="col-span-1 visual-item aspect-square cursor-pointer" onclick="openGallery('sj')"><img src="https://i.postimg.cc/85TFjYnb/sj9.jpg" class="w-full h-full object-cover"></div>
+            <div class="col-span-1 visual-item aspect-square cursor-pointer" onclick="openGallery('sj')"><img src="https://i.postimg.cc/3NRdZvTL/sj10.jpg" class="w-full h-full object-cover"></div>
+            <div class="col-span-1 visual-item aspect-square cursor-pointer" onclick="openGallery('sj')"><img src="https://i.postimg.cc/0jQbCwvj/sj11.jpg" class="w-full h-full object-cover"></div>
+            <div class="col-span-1 visual-item aspect-square cursor-pointer" onclick="openGallery('sj')"><img src="https://i.postimg.cc/yxdkTZKg/sj12.jpg" class="w-full h-full object-cover"></div>
+        </div>
+    </section>
+
+    <!-- 02. 手绘作品 -->
+    <section id="sketches" class="px-12 md:px-24 py-32 bg-[#080808]">
+        <div class="mb-16">
+            <span class="text-[9px] text-gray-500 tracking-[0.4em] uppercase block mb-4">02. Manual Archive</span>
+            <h2 class="text-3xl font-bold tracking-tighter uppercase">手绘作品 / Sketches</h2>
+        </div>
+        
+        <div class="mb-20">
+            <span class="section-subtitle">快题表现 / Fast Design Boards</span>
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('kt')"><span class="sketch-tag">KT-01</span><img src="https://i.postimg.cc/X7H3SPb7/kt1.jpg" class="w-full h-full object-cover"></div>
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('kt')"><span class="sketch-tag">KT-02</span><img src="https://i.postimg.cc/653J0hGh/kt2.jpg" class="w-full h-full object-cover"></div>
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('kt')"><span class="sketch-tag">KT-03</span><img src="https://i.postimg.cc/J4nVqQBP/kt3.jpg" class="w-full h-full object-cover"></div>
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('kt')"><span class="sketch-tag">KT-04</span><img src="https://i.postimg.cc/5N0d3mFG/kt4.jpg" class="w-full h-full object-cover"></div>
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('kt')"><span class="sketch-tag">KT-05</span><img src="https://i.postimg.cc/VL6QRFb3/kt5.jpg" class="w-full h-full object-cover"></div>
+            </div>
+        </div>
+
+        <div class="mb-20">
+            <span class="section-subtitle">数字手绘 / Digital Paintings</span>
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('pro')"><span class="sketch-tag">Pro-01</span><img src="https://i.postimg.cc/KjpWVdgC/pro1.jpg" class="w-full h-full object-cover"></div>
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('pro')"><span class="sketch-tag">Pro-02</span><img src="https://i.postimg.cc/QCYzPRTG/pro2.jpg" class="w-full h-full object-cover"></div>
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('pro')"><span class="sketch-tag">Pro-03</span><img src="https://i.postimg.cc/ZYwXCyDx/pro3.jpg" class="w-full h-full object-cover"></div>
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('pro')"><span class="sketch-tag">Pro-04</span><img src="https://i.postimg.cc/VN9V1SCL/pro4.jpg" class="w-full h-full object-cover"></div>
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('pro')"><span class="sketch-tag">Pro-05</span><img src="https://i.postimg.cc/vHDk9HJG/pro4-1.jpg" class="w-full h-full object-cover"></div>
+            </div>
+        </div>
+
+        <div>
+            <span class="section-subtitle">草图构思 / Conceptual Sketches</span>
+            <div class="grid grid-cols-2 md:grid-cols-6 gap-4">
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('sh')"><span class="sketch-tag">SH-01</span><img src="https://i.postimg.cc/0NGBx6wV/sh1.jpg" class="w-full h-full object-cover"></div>
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('sh')"><span class="sketch-tag">SH-02</span><img src="https://i.postimg.cc/ydvpgwnS/sh2.jpg" class="w-full h-full object-cover"></div>
+                <div class="sketch-grid-item flex items-center justify-center border border-dashed border-white/5 opacity-20"><span class="text-[8px] uppercase">Idea</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 03. 摄影作品 -->
+    <section id="photography" class="px-12 md:px-24 py-32 bg-[#050505]">
+        <div class="mb-16">
+            <span class="text-[9px] text-blue-500 font-bold tracking-[0.4em] uppercase block mb-4">03. Lens & Light</span>
+            <h2 class="text-3xl font-bold tracking-tighter uppercase">摄影作品 / Photography</h2>
+        </div>
+
+        <div class="mb-20">
+            <span class="section-subtitle">人像写真 / Portrait</span>
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('rx')"><span class="sketch-tag">RX-01</span><img src="https://i.postimg.cc/8c6RsVGm/rx1.jpg" class="w-full h-full object-cover"></div>
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('rx')"><span class="sketch-tag">RX-02</span><img src="https://i.postimg.cc/9QJ7mf9d/rx2.jpg" class="w-full h-full object-cover"></div>
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('rx')"><span class="sketch-tag">RX-03</span><img src="https://i.postimg.cc/4xLYCSC2/rx3.jpg" class="w-full h-full object-cover"></div>
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('rx')"><span class="sketch-tag">RX-04</span><img src="https://i.postimg.cc/qMrh2KXw/rx4.jpg" class="w-full h-full object-cover"></div>
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('rx')"><span class="sketch-tag">RX-05</span><img src="https://i.postimg.cc/SKHjRYKb/rx5.jpg" class="w-full h-full object-cover"></div>
+            </div>
+        </div>
+
+        <div class="mb-20">
+            <span class="section-subtitle">自然风光 / Nature</span>
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('fj')"><span class="sketch-tag">FJ-01</span><img src="https://i.postimg.cc/Jndy8BC0/fj1.jpg" class="w-full h-full object-cover"></div>
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('fj')"><span class="sketch-tag">FJ-02</span><img src="https://i.postimg.cc/NfXyhMJy/fj2.jpg" class="w-full h-full object-cover"></div>
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('fj')"><span class="sketch-tag">FJ-03</span><img src="https://i.postimg.cc/9F943M8H/fj3.jpg" class="w-full h-full object-cover"></div>
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('fj')"><span class="sketch-tag">FJ-04</span><img src="https://i.postimg.cc/Ssj7FMtY/fj4.jpg" class="w-full h-full object-cover"></div>
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('fj')"><span class="sketch-tag">FJ-05</span><img src="https://i.postimg.cc/NF359q0Z/fj5.jpg" class="w-full h-full object-cover"></div>
+            </div>
+        </div>
+
+        <div class="mb-20">
+            <span class="section-subtitle">建筑摄影 / Architecture</span>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('jz')"><span class="sketch-tag">JZ-01</span><img src="https://i.postimg.cc/Jng31zfW/jz1.jpg" class="w-full h-full object-cover"></div>
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('jz')"><span class="sketch-tag">JZ-02</span><img src="https://i.postimg.cc/zGSkn5gj/jz2.jpg" class="w-full h-full object-cover"></div>
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('jz')"><span class="sketch-tag">JZ-03</span><img src="https://i.postimg.cc/wv3c8mbN/jz3.jpg" class="w-full h-full object-cover"></div>
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('jz')"><span class="sketch-tag">JZ-04</span><img src="https://i.postimg.cc/HWq0Rj0Q/jz4.jpg" class="w-full h-full object-cover"></div>
+            </div>
+        </div>
+
+        <div class="mb-20">
+            <span class="section-subtitle">人文摄影 / Humanity</span>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('rw')"><span class="sketch-tag">RW-01</span><img src="https://i.postimg.cc/TwSjR3Zs/rw1.jpg" class="w-full h-full object-cover"></div>
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('rw')"><span class="sketch-tag">RW-02</span><img src="https://i.postimg.cc/cLs3G3vQ/rw2.png" class="w-full h-full object-cover"></div>
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('rw')"><span class="sketch-tag">RW-03</span><img src="https://i.postimg.cc/g07LhBNq/rw3.jpg" class="w-full h-full object-cover"></div>
+            </div>
+        </div>
+
+        <div>
+            <span class="section-subtitle">AI生成 / Generative AI</span>
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('ai')"><span class="sketch-tag">AI-01</span><img src="https://i.postimg.cc/j5Jw4Q1q/ai1.jpg" class="w-full h-full object-cover"></div>
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('ai')"><span class="sketch-tag">AI-02</span><img src="https://i.postimg.cc/qqVtb6fs/ai2.jpg" class="w-full h-full object-cover"></div>
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('ai')"><span class="sketch-tag">AI-03</span><img src="https://i.postimg.cc/66n47cRQ/ai3.png" class="w-full h-full object-cover"></div>
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('ai')"><span class="sketch-tag">AI-04</span><img src="https://i.postimg.cc/nrGL3dY3/ai4.png" class="w-full h-full object-cover"></div>
+                <div class="sketch-grid-item cursor-pointer" onclick="openGallery('ai')"><span class="sketch-tag">AI-05</span><img src="https://i.postimg.cc/Jz4s2WFN/ai5.png" class="w-full h-full object-cover"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 04. 拼贴封面 -->
+    <section id="collage" class="px-12 md:px-24 py-32 bg-[#080808]">
+        <div class="mb-16">
+            <span class="text-[9px] text-gray-500 tracking-[0.4em] uppercase block mb-4">04. Visual Composition</span>
+            <h2 class="text-3xl font-bold tracking-tighter uppercase">拼贴封面 / Collage Design</h2>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-6">
+            <div class="sketch-grid-item cursor-pointer" onclick="openGallery('pb')"><span class="sketch-tag">PB-01</span><img src="https://i.postimg.cc/KcwGDRk8/pb1.jpg" class="w-full h-full object-cover"></div>
+            <div class="sketch-grid-item cursor-pointer" onclick="openGallery('pb')"><span class="sketch-tag">PB-02</span><img src="https://i.postimg.cc/RhkvSD5D/pb2.jpg" class="w-full h-full object-cover"></div>
+            <div class="sketch-grid-item cursor-pointer" onclick="openGallery('pb')"><span class="sketch-tag">PB-03</span><img src="https://i.postimg.cc/J7vr5GDK/pb3.jpg" class="w-full h-full object-cover"></div>
+            <div class="sketch-grid-item cursor-pointer" onclick="openGallery('pb')"><span class="sketch-tag">PB-04</span><img src="https://i.postimg.cc/1R2mrfn4/pb4.jpg" class="w-full h-full object-cover"></div>
+            <div class="sketch-grid-item cursor-pointer" onclick="openGallery('pb')"><span class="sketch-tag">PB-05</span><img src="https://i.postimg.cc/TYbR7fgJ/pb5.jpg" class="w-full h-full object-cover"></div>
+            <div class="sketch-grid-item cursor-pointer" onclick="openGallery('pb')"><span class="sketch-tag">PB-06</span><img src="https://i.postimg.cc/fyGMzrnS/pb6.jpg" class="w-full h-full object-cover"></div>
+        </div>
+    </section>
+
+    <!-- 画廊层 -->
+    <div id="gallery-overlay" class="no-scrollbar">
+        <div class="fixed top-12 left-12 z-[2001]"><button onclick="closeGallery()" class="text-[9px] tracking-[0.4em] uppercase font-bold text-gray-500 hover:text-white">← Close</button></div>
+        <div class="gallery-content text-center">
+            <h2 id="gallery-title" class="text-4xl font-bold tracking-tighter mb-16 uppercase">Title</h2>
+            <div id="gallery-images" class="space-y-20 flex flex-col items-center"></div>
+        </div>
+    </div>
+
+    <script>
+        // 叙事模块观察器 (用于激活入场动画)
+        const narrativeSections = document.querySelectorAll('.narrative-section');
+        const narrativeObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                } else {
+                    entry.target.classList.remove('active');
+                }
+            });
+        }, { threshold: 0.5 });
+
+        narrativeSections.forEach(section => narrativeObserver.observe(section));
+
+        const categoryDetails = {
+            sj: { title: '效果设计合集', images: ['https://i.postimg.cc/J02tYz7Q/sj1.jpg','https://i.postimg.cc/ZnM0s5YP/sj2.jpg','https://i.postimg.cc/66j7pYrD/sj3.jpg','https://i.postimg.cc/66j7pYV6/sj4.jpg','https://i.postimg.cc/7Y55G0XX/sj5.jpg','https://i.postimg.cc/tC8YhJmr/sj6.jpg','https://i.postimg.cc/RV2NchbG/sj7.jpg','https://i.postimg.cc/XJnZpPDF/sj8.jpg','https://i.postimg.cc/85TFjYnb/sj9.jpg','https://i.postimg.cc/3NRdZvTL/sj10.jpg','https://i.postimg.cc/0jQbCwvj/sj11.jpg','https://i.postimg.cc/yxdkTZKg/sj12.jpg'] },
+            kt: { title: '快题表现合集', images: ['https://i.postimg.cc/X7H3SPb7/kt1.jpg','https://i.postimg.cc/653J0hGh/kt2.jpg','https://i.postimg.cc/J4nVqQBP/kt3.jpg','https://i.postimg.cc/5N0d3mFG/kt4.jpg','https://i.postimg.cc/VL6QRFb3/kt5.jpg'] },
+            pro: { title: '数字手绘合集', images: ['https://i.postimg.cc/KjpWVdgC/pro1.jpg','https://i.postimg.cc/QCYzPRTG/pro2.jpg','https://i.postimg.cc/ZYwXCyDx/pro3.jpg','https://i.postimg.cc/VN9V1SCL/pro4.jpg','https://i.postimg.cc/vHDk9HJG/pro4-1.jpg'] },
+            sh: { title: '草图构思合集', images: ['https://i.postimg.cc/0NGBx6wV/sh1.jpg','https://i.postimg.cc/ydvpgwnS/sh2.jpg'] },
+            rx: { title: '人像写真', images: ['https://i.postimg.cc/8c6RsVGm/rx1.jpg','https://i.postimg.cc/9QJ7mf9d/rx2.jpg','https://i.postimg.cc/4xLYCSC2/rx3.jpg','https://i.postimg.cc/qMrh2KXw/rx4.jpg','https://i.postimg.cc/SKHjRYKb/rx5.jpg'] },
+            fj: { title: '自然风光', images: ['https://i.postimg.cc/Jndy8BC0/fj1.jpg','https://i.postimg.cc/NfXyhMJy/fj2.jpg','https://i.postimg.cc/9F943M8H/fj3.jpg','https://i.postimg.cc/Ssj7FMtY/fj4.jpg','https://i.postimg.cc/NF359q0Z/fj5.jpg'] },
+            jz: { title: '建筑摄影', images: ['https://i.postimg.cc/Jng31zfW/jz1.jpg','https://i.postimg.cc/zGSkn5gj/jz2.jpg','https://i.postimg.cc/wv3c8mbN/jz3.jpg','https://i.postimg.cc/HWq0Rj0Q/jz4.jpg'] },
+            rw: { title: '人文摄影', images: ['https://i.postimg.cc/TwSjR3Zs/rw1.jpg','https://i.postimg.cc/cLs3G3vQ/rw2.png','https://i.postimg.cc/g07LhBNq/rw3.jpg'] },
+            ai: { title: 'AI 生成', images: ['https://i.postimg.cc/j5Jw4Q1q/ai1.jpg','https://i.postimg.cc/qqVtb6fs/ai2.jpg','https://i.postimg.cc/66n47cRQ/ai3.png','https://i.postimg.cc/nrGL3dY3/ai4.png','https://i.postimg.cc/Jz4s2WFN/ai5.png'] },
+            pb: { title: '拼贴封面制作', images: ['https://i.postimg.cc/KcwGDRk8/pb1.jpg','https://i.postimg.cc/RhkvSD5D/pb2.jpg','https://i.postimg.cc/J7vr5GDK/pb3.jpg','https://i.postimg.cc/1R2mrfn4/pb4.jpg','https://i.postimg.cc/TYbR7fgJ/pb5.jpg','https://i.postimg.cc/fyGMzrnS/pb6.jpg'] }
+        };
+
+        function openGallery(id) {
+            const data = categoryDetails[id];
+            const overlay = document.getElementById('gallery-overlay');
+            document.getElementById('gallery-title').innerText = data.title;
+            const container = document.getElementById('gallery-images');
+            container.innerHTML = '';
+            data.images.forEach((url, i) => {
+                const img = document.createElement('img');
+                img.src = url; img.className = 'full-work-img max-w-full md:max-w-4xl';
+                container.appendChild(img);
+                setTimeout(() => img.classList.add('show'), 100 * (i + 1));
+            });
+            overlay.style.display = 'block';
+            setTimeout(() => overlay.style.opacity = '1', 10);
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeGallery() {
+            const overlay = document.getElementById('gallery-overlay');
+            overlay.style.opacity = '0';
+            setTimeout(() => { overlay.style.display = 'none'; document.body.style.overflow = 'auto'; }, 600);
+        }
+
+        const cursor = document.getElementById('cursor');
+        const follower = document.getElementById('cursor-follower');
+        let mx = 0, my = 0, fx = 0, fy = 0;
+        window.addEventListener('mousemove', e => {
+            mx = e.clientX; my = e.clientY;
+            cursor.style.transform = `translate(${mx}px, ${my}px)`;
+        });
+        function tick() {
+            fx += (mx - fx - 15) * 0.12; fy += (my - fy - 15) * 0.12;
+            follower.style.transform = `translate(${fx}px, ${fy}px)`;
+            requestAnimationFrame(tick);
+        }
+        tick();
+    </script>
+</body>
+</html>
